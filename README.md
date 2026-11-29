@@ -605,8 +605,6 @@ Post Install/
 ├── hw-detect.sh           # Finds the CPU and graphics makers and whether it's a laptop (used by
 │                          #   install-common.sh and run-all-common.sh)
 ├── cachyos-repo.sh        # Adds the CachyOS repos (run by Install.sh first, and by run-all-common.sh)
-├── eid-mw.sh              # Belgian eID middleware (AUR eid-mw) with a temporary OpenSSL 4.0 fix
-├── eid-mw-openssl4.patch  #   (the upstream fix it applies; run by Install.sh)
 └── yubikey-setup.sh       # YubiKey login + LUKS disk unlock (interactive)
 ```
 

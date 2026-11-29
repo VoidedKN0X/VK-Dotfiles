@@ -2,6 +2,23 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-11-30
+
+### Removed
+- **The temporary eid-mw workaround is no longer needed.** The AUR package
+  `eid-mw` is now 5.2.2. It includes the upstream OpenSSL 4.0 fix (commit
+  58875f5) and builds as is.
+  - Removed `Post Install/eid-mw.sh` and `Post Install/eid-mw-openssl4.patch`.
+  - Removed the `vk_eid_mw` step from `Post Install/install-common.sh` and
+    its calls in the Desktop, Asus Laptop and Steam Deck `Install.sh`.
+  - Removed both files from the README's file overview.
+
+### Changed
+- **Desktop, Asus Laptop, Steam Deck: `eid-mw` is back in the AUR package
+  list**, in its old place after `github-desktop-bin`. It installs with yay
+  like the other AUR apps again. Its build dependencies are cleaned up the
+  same way, through `--removemake`.
+
 ## 2026-11-21
 
 ### Added
