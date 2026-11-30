@@ -2,6 +2,19 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-11-30 (3)
+
+### Changed
+- **All profiles: "KDE Connect SMS" is hidden from the app launcher.**
+  `org.kde.kdeconnect.sms.desktop` is added to `.local/share/applications`
+  in Desktop, Asus Laptop, Steam Deck and Clean. It's a copy of the
+  installed entry with `NoDisplay=true`, and it takes the place of the
+  system one. The app is still installed: `kdeconnect-sms` still runs from
+  a terminal, and KDE Connect can still open it.
+  - The comment in `org.kde.kdeconnect.nonplasma.desktop` now says that the
+    SMS entry is hidden too. "KDE Connect", which is used to pair a phone
+    and for its settings, stays in the launcher.
+
 ## 2026-11-30 (2)
 
 ### Changed
