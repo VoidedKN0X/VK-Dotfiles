@@ -2,6 +2,26 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-11-30 (2)
+
+### Changed
+- **Desktop: new EasyEffects equalizer settings**
+  (`.config/easyeffects/db/equalizerrc` and `easyeffectsrc`, replaced with
+  the files from the desktop).
+  - **Bass, 22–101 Hz** (bands 0–7): now 14, 16, 12, 10, 8, 10, 2 and 6 dB.
+    Before it was 16, 12, 10, 11, 12, 10, 3 and 7 dB.
+  - **Treble, 3.2–18 kHz** (bands 23–31): now lifted, at 2, 4, 6, 4, 6, 8,
+    8, 8 and 10 dB. Before it was flat.
+  - The middle stays flat, the left and right channels are the same, and
+    the band frequencies and Q are unchanged.
+  - `easyeffectsrc`: only the preset use count changed.
+- **Desktop: the "Soundbar Bass Boost" preset has the new EQ too**
+  (`.local/share/easyeffects/output/Soundbar Bass Boost.json`). Its left and
+  right band gains are set to the new values above, and nothing else in the
+  preset changed. The HDMI soundbar autoload loads this preset when the
+  output changes, which would overwrite the live EQ. With this change, the
+  new EQ stays after switching outputs and after a fresh install.
+
 ## 2026-11-30
 
 ### Removed

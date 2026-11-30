@@ -9,7 +9,7 @@ visiblePage=pluginsPage
 mostUsedPresets=Soundbar Bass Boost,Earbuds Flat
 outputDevice=alsa_output.pci-0000_03_00.1.hdmi-surround71-extra3
 plugins=equalizer#0
-usedPresets=Soundbar Bass Boost:3,Earbuds Flat:2
+usedPresets=Soundbar Bass Boost:4,Earbuds Flat:2
 visiblePage=pluginsPage
 visiblePlugin=equalizer#0
 
