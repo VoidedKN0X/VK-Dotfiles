@@ -12,6 +12,12 @@ Island {
     id: island
 
     required property var screen
+    // side bars: what a full bar leaves out (Bar.qml), and how much shorter
+    // the island gets without it
+    property bool hideDay: false
+    property bool hideSeconds: false
+    readonly property real daySaving: vertical ? weekday.implicitHeight + monthday.implicitHeight : 0
+    readonly property real secondsSaving: vertical ? seconds.implicitHeight : 0
 
     padding: vertical ? 12 : 14
     clickable: true
@@ -42,21 +48,32 @@ Island {
         }
     }
 
-    // side bars: stacked
+    // side bars: stacked. A full side bar leaves out the day, then the
+    // seconds (Bar.qml).
     Column {
         visible: island.vertical
         Layout.alignment: Qt.AlignCenter
 
-        Repeater {
-            model: ["HH", "mm", "ss"]
-            Label {
-                required property string modelData
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: Qt.formatDateTime(clock.date, modelData)
-                font.weight: Font.Bold
-            }
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDateTime(clock.date, "HH")
+            font.weight: Font.Bold
         }
         Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDateTime(clock.date, "mm")
+            font.weight: Font.Bold
+        }
+        Label {
+            id: seconds
+            visible: !island.hideSeconds
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDateTime(clock.date, "ss")
+            font.weight: Font.Bold
+        }
+        Label {
+            id: weekday
+            visible: !island.hideDay
             anchors.horizontalCenter: parent.horizontalCenter
             topPadding: 2
             text: Qt.formatDateTime(clock.date, "ddd")
@@ -64,6 +81,8 @@ Island {
             font.pixelSize: 11
         }
         Label {
+            id: monthday
+            visible: !island.hideDay
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDateTime(clock.date, "dd")
             color: Theme.dim
