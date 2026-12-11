@@ -7,7 +7,8 @@
 // blur and grow out of the frame's inner edge (common/PopupLayer.qml).
 // The islands:
 //   start:  workspaces, music
-//   middle: clock
+//   middle: clock (as close to the middle as fits; a full side bar gets
+//           more compact: islands.fit below)
 //   end:    CPU / temperature / memory, tray + Bluetooth + network + volume,
 //           stay awake, notifications, power
 // On a side bar, start is the top and end the bottom.
@@ -181,8 +182,53 @@ Scope {
         // the islands, in the bar's side of the frame (sliding in and out with
         // it, and fading)
         Item {
+            id: islands
+
             // how far the islands are pushed out past the screen edge
             readonly property real tucked: (1 - bar.reveal) * (Theme.frameSize(bar.edge, bar.edge) - Theme.frameBorder)
+
+            // ── making room when the bar fills up ─────────────────────────────
+            // The clock stays in the middle while it fits there; otherwise it
+            // moves into the space between start and end. When even that
+            // isn't enough (a side bar with a lot of tray icons), the bar gets
+            // more compact, a step at a time:
+            //   1: the tray icons in two columns
+            //   2: the clock without the day under it
+            //   3: the clock without the seconds
+            // and goes back as soon as there is room again.
+            readonly property real length: bar.vertical ? height : width
+            function lengthOf(item) {
+                return bar.vertical ? item.implicitHeight : item.implicitWidth;
+            }
+            readonly property real used: lengthOf(startGroup) + lengthOf(clock) + lengthOf(endGroup) + 2 * Theme.islandSpacing
+            property int compact: 0
+            function fit() {
+                if (!bar.vertical) {
+                    compact = 0;
+                    return;
+                }
+                // what each step saves; together, how long the bar would be
+                // with none of them
+                const savings = [status.traySaving, clock.daySaving, clock.secondsSaving];
+                let need = used;
+                for (let i = 0; i < compact; i++)
+                    need += savings[i];
+                let step = 0;
+                while (step < savings.length && need > length) {
+                    need -= savings[step];
+                    step++;
+                }
+                compact = step;
+            }
+            // after the islands have finished growing or shrinking (250 ms)
+            Timer {
+                id: fitTimer
+                interval: 300
+                onTriggered: islands.fit()
+            }
+            onUsedChanged: fitTimer.restart()
+            onLengthChanged: fitTimer.restart()
+            Component.onCompleted: fitTimer.restart()
             opacity: Math.min(1, bar.reveal * 1.5)
             x: bar.edge === "top" ? Theme.barEndMargin : bar.edge === "left" ? Theme.barEdgeMargin - tucked : bar.width - Theme.barEdgeMargin - Theme.barWidth + tucked
             y: bar.edge === "top" ? Theme.barEdgeMargin - tucked : Theme.barEndMargin
@@ -191,6 +237,7 @@ Scope {
 
             // ── start ─────────────────────────────────────────────────────────────
             GridLayout {
+                id: startGroup
                 anchors.left: bar.vertical ? undefined : parent.left
                 anchors.top: bar.vertical ? parent.top : undefined
                 anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
@@ -211,14 +258,41 @@ Scope {
             }
 
             // ── middle ────────────────────────────────────────────────────────────
+            // in the middle, or as close to it as it can be without covering
+            // start or end
             Clock {
-                anchors.centerIn: parent
+                id: clock
+
+                readonly property real centered: (islands.length - islands.lengthOf(clock)) / 2
+                readonly property real first: islands.lengthOf(startGroup) + Theme.islandSpacing
+                readonly property real last: islands.length - islands.lengthOf(endGroup) - Theme.islandSpacing - islands.lengthOf(clock)
+                readonly property real position: Math.max(first, Math.min(centered, last))
+
+                x: bar.vertical ? (parent.width - width) / 2 : position
+                y: bar.vertical ? position : (parent.height - height) / 2
+                Behavior on x {
+                    enabled: !bar.vertical
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
+                Behavior on y {
+                    enabled: bar.vertical
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.OutCubic
+                    }
+                }
                 vertical: bar.vertical
                 screen: bar.modelData
+                hideDay: islands.compact >= 2
+                hideSeconds: islands.compact >= 3
             }
 
             // ── end ───────────────────────────────────────────────────────────────
             GridLayout {
+                id: endGroup
                 anchors.right: bar.vertical ? undefined : parent.right
                 anchors.bottom: bar.vertical ? parent.bottom : undefined
                 anchors.verticalCenter: bar.vertical ? undefined : parent.verticalCenter
@@ -231,7 +305,9 @@ Scope {
                     vertical: bar.vertical
                 }
                 StatusIsland {
+                    id: status
                     vertical: bar.vertical
+                    trayColumns: islands.compact >= 1 ? 2 : 1
                     window: bar
                     edge: bar.edge
                 }

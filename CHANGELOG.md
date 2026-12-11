@@ -2,6 +2,28 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-12-11
+
+### Fixed
+- **All profiles: the bar's islands no longer cover the clock when the bar
+  fills up** (`quickshell/bar/`). On a side bar with a lot of background
+  apps in the tray, the end islands grew over the clock.
+  - **The clock moves** (`Bar.qml`). It stays in the middle while it fits
+    there. Otherwise it slides (animated) into the space between the start
+    islands (workspaces, music) and the end islands. This works on the top
+    bar too.
+  - **A full side bar gets more compact, one step at a time** (`Bar.qml`,
+    `islands.fit()`), and goes back as soon as there is room again:
+    1. the tray icons in two columns (`StatusIsland.qml`, `TrayIcon.qml`
+       `narrow`);
+    2. the clock without the day under it (`Clock.qml` `hideDay`);
+    3. the clock without the seconds (`Clock.qml` `hideSeconds`).
+  - The check runs 300 ms after the islands change size, once their
+    250 ms grow/shrink animation has finished. Each island reports how much
+    a step saves (`traySaving`, `daySaving`, `secondsSaving`), so the bar
+    works out how long it would be with no steps and picks the fewest steps
+    that fit. It doesn't flip back and forth.
+
 ## 2026-11-30 (3)
 
 ### Changed

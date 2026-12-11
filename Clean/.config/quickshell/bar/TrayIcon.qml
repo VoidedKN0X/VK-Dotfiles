@@ -17,8 +17,10 @@ Item {
 
     readonly property var item: modelData
     readonly property bool vertical: edge !== "top"
+    // half as wide, for two columns in a full side bar (StatusIsland.qml)
+    property bool narrow: false
 
-    implicitWidth: vertical ? Theme.barWidth - 2 : 24
+    implicitWidth: vertical ? (narrow ? 17 : Theme.barWidth - 2) : 24
     implicitHeight: vertical ? 24 : Theme.barHeight - 2
     Layout.alignment: Qt.AlignCenter
 

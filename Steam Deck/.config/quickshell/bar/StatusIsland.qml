@@ -12,6 +12,7 @@
 //                  control center, with the phone card
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell.Services.SystemTray
 import qs.common
 import qs.services
@@ -22,13 +23,31 @@ Island {
     required property var window
     required property string edge
 
+    // side bars: the tray icons in one column, or two when the bar is full
+    // (Bar.qml)
+    property int trayColumns: 1
+    // how much shorter the island is with the tray in two columns
+    readonly property real traySaving: {
+        const n = SystemTray.items.values.length;
+        return vertical ? (n - Math.ceil(n / 2)) * (24 + spacing) : 0;
+    }
+
     spacing: vertical ? 2 : 3
 
-    Repeater {
-        model: SystemTray.items.values
-        TrayIcon {
-            window: island.window
-            edge: island.edge
+    GridLayout {
+        visible: SystemTray.items.values.length > 0
+        Layout.alignment: Qt.AlignCenter
+        columns: island.vertical ? island.trayColumns : 100
+        columnSpacing: island.vertical ? 0 : island.spacing
+        rowSpacing: island.spacing
+
+        Repeater {
+            model: SystemTray.items.values
+            TrayIcon {
+                window: island.window
+                edge: island.edge
+                narrow: island.vertical && island.trayColumns > 1
+            }
         }
     }
 
