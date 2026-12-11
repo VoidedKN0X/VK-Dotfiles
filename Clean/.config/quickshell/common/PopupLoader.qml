@@ -12,8 +12,9 @@ Scope {
     property var screen: null
     // the popup, e.g. Component { CalendarPopup {} }
     property Component popup
-    // as long as the closing animation (PopupLayer: 220 ms) plus a little
-    readonly property int closeTime: 300
+    // as long as a popup takes to close (PopupLayer.qml: at most about
+    // 310 ms, a side panel) and a bit
+    readonly property int closeTime: 400
 
     property bool lingering: false
     onScreenChanged: {

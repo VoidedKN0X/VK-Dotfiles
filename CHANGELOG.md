@@ -2,6 +2,51 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-12-11 (4)
+
+### Changed
+- **All profiles: popups zip up when they close**
+  (`quickshell/common/PopupLayer.qml`, `common/PopupLoader.qml`,
+  `common/Theme.qml`). Before, the whole content faded out in 110 ms while
+  the panel went back in.
+  - **Rows fold away from far to near.** The row farthest from the frame's
+    edge goes first, then the next one in, up to the edge. Rows level with
+    each other go together, such as a week in the calendar. They go 12 ms
+    apart, all within 75 ms.
+  - **Each row folds and fades.** It folds to half its height toward the
+    edge over 90 ms (new `Theme.curveStandard`, ease in and out) and
+    fades over 65 ms. Each row gets a Scale next to its Translate, made
+    once and reused.
+  - **The panel follows the rows.** Its edge moves from the bottom of one
+    band of rows to the next as each starts folding (`edgePath`), so the
+    panel shrinks right behind them. After the last row it goes the last
+    bit in (60 ms). A calendar-sized popup is half gone after 50 ms and
+    closed after about 220 ms. That is about as quick as the opening looks: the
+    opening takes 500 ms, but on a 120 fps video almost all of its movement
+    happens in the first 75 ms, while the earlier, slower close took about
+    300 ms to disappear.
+    - Meanwhile the content stays where it is (`holdContent`), so it
+      doesn't slide with the panel.
+    - Items that hold other rows, like the calendar's month card, don't
+      fold. They fade with their last row, and the panel's edge cuts them
+      off on the way.
+  - **Side panels** (control center, notifications side): the rows fold the
+    same way, bottom first, then the panel goes in fast from the start
+    (effects curve, 170 ms; the exit curve started too slowly). About
+    250 ms in all.
+  - **Other cases:**
+    - A popup without rows fades as a whole.
+    - Closing during the opening cascade continues from wherever each row
+      is.
+  - `PopupLoader` keeps a closing popup for 400 ms (`closeTime`), which
+    covers the longest close (a side panel, about 310 ms at most).
+- Picked from four closing styles in a preview ("zip up").
+- Tested in a Qt 6 engine with stand-ins for the Quickshell-only parts:
+  - a calendar-like popup from the top (the panel follows the folding rows
+    down to zero, and the content holds still);
+  - a side panel (the rows fold, then the panel slides in);
+  - reopening afterwards (every row back to full size).
+
 ## 2026-12-11 (3)
 
 ### Fixed

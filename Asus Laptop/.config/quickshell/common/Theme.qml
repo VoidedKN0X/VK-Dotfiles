@@ -203,11 +203,14 @@ Singleton {
     //                 popup, hover): quicker, about 9% past the target
     //   effects       fading and colors: never past the target, no flicker
     //   decel         slowing down to a stop, nothing past it (levels, lists)
+    //   standard      speeding up and slowing down (popups zipping up when
+    //                 they close)
     //   exit          closing: starts slowly and speeds up, out of the way
     readonly property list<real> curveSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
     readonly property list<real> curveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
     readonly property list<real> curveEffects: [0.34, 0.8, 0.34, 1, 1, 1]
     readonly property list<real> curveDecel: [0.05, 0.7, 0.1, 1, 1, 1]
+    readonly property list<real> curveStandard: [0.4, 0, 0.2, 1, 1, 1]
     readonly property list<real> curveExit: [0.3, 0, 0.8, 0.15, 1, 1]
     readonly property int durSpatial: 500
     readonly property int durFastSpatial: 350
