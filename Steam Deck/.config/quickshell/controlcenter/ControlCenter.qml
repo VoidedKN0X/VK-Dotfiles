@@ -22,6 +22,8 @@ PopupLayer {
     id: cc
 
     name: "vk-control-center"
+    // the quick toggles come one by one, diagonally
+    cascadeInto: [toggleGrid]
     // the whole right side of the frame (with a side bar: the bar's side)
     attach: edge === "top" ? "right" : edge
     fullHeight: true
@@ -124,6 +126,7 @@ PopupLayer {
 
             // ── quick toggles ─────────────────────────────────────────────
             GridLayout {
+                id: toggleGrid
                 Layout.fillWidth: true
                 columns: 6
                 columnSpacing: 0

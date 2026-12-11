@@ -18,6 +18,8 @@ PopupLayer {
     targetScreen: BarState.calendarScreen
     edge: BarState.edgeFor(shownScreen?.name ?? "") || "top"
     onCloseRequested: BarState.calendarScreen = null
+    // the month and its days come one by one, the days diagonally
+    cascadeInto: [month, dayGrid]
 
     SystemClock {
         id: clock
@@ -88,6 +90,7 @@ PopupLayer {
                 }
 
                 GridLayout {
+                    id: dayGrid
                     Layout.fillWidth: true
                     columns: 7
                     rowSpacing: 2

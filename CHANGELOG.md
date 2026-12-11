@@ -2,6 +2,38 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-12-11 (3)
+
+### Fixed
+- **All profiles: opening a popup is smooth from the first frame**
+  (`quickshell/common/PopupLayer.qml`). A video of the calendar at 120 fps
+  showed the new curve working (about 1% past and back). But the first
+  ~80 ms ran at about 30 fps, because the popup is made at the moment it
+  opens, so the start of the animation looked like a jump.
+  - A new popup now waits, hidden in the frame, until it has drawn two
+    frames (`FrameAnimation`), then it moves. If the frames don't come, it
+    opens after 120 ms anyway.
+  - `onOpenChanged` leaves a new popup to that start gate, so it doesn't
+    start twice.
+
+### Changed
+- **The content now comes with the panel instead of after it**
+  (`PopupLayer.qml`). The first row starts 30 ms in (was 70 ms).
+- **Grids cascade diagonally** (`PopupLayer.qml` `cascadeInto`). A popup
+  can name layouts inside its content whose own items should come one by
+  one. A grid's items come diagonally, 16 ms a step. The items on the way
+  to one still come as rows themselves.
+  - Calendar (`popups/CalendarPopup.qml`): the month header, the weekdays
+    and the days come one by one, the days diagonally. Before, the whole
+    month card faded in as one block.
+  - Control center (`controlcenter/ControlCenter.qml`): the quick toggles
+    come diagonally.
+- Tested in a Qt 6 engine with stand-ins for the Quickshell-only parts:
+  - the normal start;
+  - the fallback start;
+  - a calendar-shaped layout (17 rows, every one ends fully shown and in
+    place).
+
 ## 2026-12-11 (2)
 
 ### Changed

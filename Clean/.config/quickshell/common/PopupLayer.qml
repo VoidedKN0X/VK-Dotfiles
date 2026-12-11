@@ -109,15 +109,20 @@ Item {
     }
 
     // ── the content following the panel ──────────────────────────────────
-    // Opening, the content's rows come a beat after the panel, one after the
-    // other (durStagger apart): each fades in (effects curve) and slides the
-    // last bit out of the frame's edge (fast spatial curve). The rows are
-    // the content's own items, or the items of its one layout. Closing, the
+    // Opening, the content's rows come with the panel, one after the other
+    // (durStagger apart): each fades in (effects curve) and slides the last
+    // bit out of the frame's edge (fast spatial curve). The rows are the
+    // content's own items, or the items of its one layout. Closing, the
     // whole content fades out quickly while the panel goes back in.
-    readonly property int cascadeDelay: 70
+    readonly property int cascadeDelay: 30
     // at most this many rows get their own beat; the rest come with the last
     readonly property int cascadeSteps: 12
+    // layouts inside the content whose own items come one by one too (a
+    // grid's diagonally, 16 ms a step: the calendar's days, the control
+    // center's toggles). The items on the way to one still come as rows.
+    property list<Item> cascadeInto: []
     property var rows: []
+    property var delays: []
     property var shifts: []
     // the Translate made for a row (kept, so opening again makes no new ones)
     property var shiftOwners: []
@@ -141,14 +146,56 @@ Item {
     }
     // which way a row comes from: out of the frame's edge
     readonly property real cascadeOffset: side === "top" ? -14 : side === "bottom" ? 14 : side === "left" ? -22 : 22
-    function contentRows() {
-        const shown = Array.from(inner.children).filter(c => c.visible && (c.width > 0 || c.height > 0));
-        if (shown.length === 1) {
-            const inside = Array.from(shown[0].children).filter(c => c.visible && (c.width > 0 || c.height > 0));
-            if (inside.length > 1)
-                return inside;
+    function shownChildren(item) {
+        return Array.from(item.children).filter(c => c.visible && (c.width > 0 || c.height > 0));
+    }
+    function holdsCascade(item) {
+        for (const target of Array.from(cascadeInto)) {
+            for (let p = target; p; p = p.parent) {
+                if (p === item)
+                    return true;
+            }
         }
-        return shown;
+        return false;
+    }
+    // fills rows and delays (ms after opening starts)
+    function collectRows() {
+        let top = shownChildren(inner);
+        if (top.length === 1) {
+            const inside = shownChildren(top[0]);
+            if (inside.length > 1)
+                top = inside;
+        }
+        const found = [], when = [];
+        let step = 0;
+        const delayAt = s => cascadeDelay + Theme.durStagger * Math.min(s, cascadeSteps);
+        const walk = list => {
+            for (const item of list) {
+                if (Array.from(cascadeInto).indexOf(item) >= 0) {
+                    const kids = shownChildren(item);
+                    const cols = item.columns ?? 0;
+                    if (cols > 1) {
+                        const base = delayAt(step);
+                        kids.forEach((k, i) => {
+                            found.push(k);
+                            when.push(base + 16 * (Math.floor(i / cols) + i % cols));
+                        });
+                        step += 2;
+                    } else {
+                        walk(kids);
+                    }
+                    continue;
+                }
+                found.push(item);
+                when.push(delayAt(step));
+                step++;
+                if (holdsCascade(item))
+                    walk(shownChildren(item));
+            }
+        };
+        walk(top);
+        rows = found;
+        delays = when;
     }
     function shiftFor(row) {
         const i = shiftOwners.indexOf(row);
@@ -166,10 +213,10 @@ Item {
     function startCascade() {
         contentFade.stop();
         inner.opacity = 1;
-        rows = contentRows();
+        collectRows();
         shifts = rows.map(r => shiftFor(r));
         cascade.stop();
-        cascade.to = cascadeDelay + Theme.durStagger * Math.min(rows.length, cascadeSteps) + Theme.durFastSpatial;
+        cascade.to = Math.max(0, ...delays) + Theme.durFastSpatial;
         cascade.duration = cascade.to;
         cascadeTime = 0;
         applyCascade();
@@ -180,7 +227,7 @@ Item {
             const row = rows[i];
             if (!row)
                 continue;
-            const t = cascadeTime - cascadeDelay - Theme.durStagger * Math.min(i, cascadeSteps);
+            const t = cascadeTime - delays[i];
             row.opacity = Theme.ease(Theme.curveEffects, t / Theme.durEffects);
             const shift = shifts[i];
             if (shift) {
@@ -204,11 +251,15 @@ Item {
             }
         }
         rows = [];
+        delays = [];
         shifts = [];
         contentFade.from = inner.opacity;
         contentFade.restart();
     }
     onOpenChanged: {
+        // a new popup: the start gate opens it
+        if (!started)
+            return;
         slideTo(open ? 1 : 0);
         if (open)
             inner.forceActiveFocus();
@@ -298,10 +349,49 @@ Item {
         y: popupLayer.side === "top" ? popupLayer.holeTop : popupLayer.side === "bottom" ? popupLayer.holeBottom - height : along
     }
 
+    // A popup is made when it opens; making it takes a few frames, which
+    // would eat the start of the animation (it looked like a jump). So a new
+    // one waits until it has drawn two frames, hidden in the frame, before
+    // it moves.
+    property int startFrames: 0
+    property bool started: false
+    FrameAnimation {
+        id: startGate
+        onTriggered: {
+            popupLayer.startFrames++;
+            if (popupLayer.startFrames >= 2) {
+                stop();
+                startFallback.stop();
+                popupLayer.started = true;
+                popupLayer.slideTo(popupLayer.open ? 1 : 0);
+            }
+        }
+    }
+
+    // in case the frames never come (the window not drawing): open anyway
+    Timer {
+        id: startFallback
+        interval: 120
+        onTriggered: {
+            if (!popupLayer.started) {
+                startGate.stop();
+                popupLayer.started = true;
+                popupLayer.slideTo(popupLayer.open ? 1 : 0);
+            }
+        }
+    }
+
     Component.onCompleted: {
         if (targetScreen)
             shownScreen = targetScreen;
-        slideTo(open ? 1 : 0);
+        inner.opacity = 0;
+        if (open) {
+            startGate.start();
+            startFallback.start();
+        } else {
+            started = true;
+            slideTo(0);
+        }
         inner.forceActiveFocus();
     }
 }
