@@ -26,16 +26,31 @@ Rectangle {
     implicitWidth: vertical ? Theme.barWidth : row.implicitWidth + padding * 2
     implicitHeight: vertical ? row.implicitHeight + padding * 2 : Theme.barHeight
 
+    // growing and shrinking: the spatial curve, 400 ms (bar/Bar.qml waits
+    // for it before it checks whether the bar is full)
     Behavior on implicitWidth {
         NumberAnimation {
-            duration: 250
-            easing.type: Easing.OutCubic
+            duration: 400
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curveSpatial
         }
     }
     Behavior on implicitHeight {
         NumberAnimation {
-            duration: 250
-            easing.type: Easing.OutCubic
+            duration: 400
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curveSpatial
+        }
+    }
+
+    // a clickable island leans in a little under the mouse and dips when
+    // pressed (scale doesn't move the islands next to it)
+    scale: clickable ? (press.pressed ? 0.95 : hover.hovered ? 1.04 : 1) : 1
+    Behavior on scale {
+        NumberAnimation {
+            duration: Theme.durFastSpatial
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curveFastSpatial
         }
     }
 
@@ -45,6 +60,7 @@ Rectangle {
 
     // under the modules, so their own buttons get their clicks first
     MouseArea {
+        id: press
         anchors.fill: parent
         enabled: island.clickable
         cursorShape: Qt.PointingHandCursor

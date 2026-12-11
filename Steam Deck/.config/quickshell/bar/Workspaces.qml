@@ -54,14 +54,16 @@ Island {
 
             Behavior on implicitWidth {
                 NumberAnimation {
-                    duration: 250
-                    easing.type: Easing.OutCubic
+                    duration: Theme.durFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curveFastSpatial
                 }
             }
             Behavior on implicitHeight {
                 NumberAnimation {
-                    duration: 250
-                    easing.type: Easing.OutCubic
+                    duration: Theme.durFastSpatial
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curveFastSpatial
                 }
             }
 

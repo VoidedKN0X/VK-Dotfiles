@@ -21,7 +21,9 @@ Island {
 
     Behavior on color {
         ColorAnimation {
-            duration: 300
+            duration: Theme.durEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curveEffects
         }
     }
 

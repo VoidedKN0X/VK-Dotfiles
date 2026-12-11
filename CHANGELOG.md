@@ -2,6 +2,73 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-12-11 (2)
+
+### Changed
+- **All profiles: smoother motion across the whole shell** (`quickshell/`).
+  The animations aren't just slower: they use the Material 3 Expressive
+  curves and timings that Caelestia and illogical-impulse use, so things
+  move, settle and fade in separate ways.
+  - **Motion settings in one place** (`common/Theme.qml`, "motion"): five
+    curves (`curveSpatial`, `curveFastSpatial`, `curveEffects`,
+    `curveDecel`, `curveExit`) and their durations (500, 350, 200 and
+    220 ms, with 34 ms between rows). Also `Theme.ease()` for motion that
+    is worked out by hand.
+    - Spatial goes about 1.5% past its target and settles, for panels,
+      notifications and islands.
+    - Fast spatial goes about 9% past, for small things only.
+    - Effects never overshoots, for fading and colors.
+    - Exit starts slowly and speeds up, for closing.
+  - **Every popup that grows out of the frame** (`common/PopupLayer.qml`:
+    control center, calendar, power menu, launcher, Bluetooth, network,
+    mixer, clipboard, wallpaper picker):
+    - Opening uses the spatial curve over 500 ms (was out-quint, 280 ms).
+      Closing uses the exit curve over 220 ms (was in-cubic, 220 ms).
+    - The content now follows the panel row by row: each row fades in and
+      slides the last 14–22 px out of the frame's edge, 34 ms after the one
+      before. Before, the content was only uncovered as the panel grew.
+    - When closing, the content fades out in 110 ms while the panel goes
+      back in.
+    - The rows are the content's own items, or the items of its single
+      layout. Zero-size helpers such as Repeaters are skipped.
+    - A row that already has its own transform only fades.
+    - Each row's Translate is made once and reused on every later open.
+  - **Notifications** (`popups/NotificationPopups.qml`):
+    - The panel comes out on the spatial curve and goes back on the exit
+      curve (was out-cubic, 240 ms).
+    - Its height follows the spatial curve over 400 ms (was linear,
+      160 ms).
+    - A new notification slides in out of the frame's edge. Only one that
+      arrived less than a second ago slides in, so the others don't
+      replay when the list changes.
+  - **Volume popup** (`popups/Osd.qml`):
+    - It opens on the fast spatial curve over 350 ms and closes on the exit
+      curve (was out-cubic, 200 ms).
+    - The level glides over 250 ms (was linear, 80 ms).
+  - **Bar:**
+    - Islands grow and shrink on the spatial curve over 400 ms (was
+      out-cubic, 250 ms) (`common/Island.qml`).
+    - Clickable islands lean in to 104% under the mouse and dip to 95% when
+      pressed, on the fast spatial curve.
+    - The active workspace pill stretches with a small bounce
+      (`bar/Workspaces.qml`).
+    - The clock slides on the spatial curve over 400 ms (`bar/Bar.qml`).
+      The full-bar check now waits 450 ms, until the islands have settled.
+  - **Controls:**
+    - Color changes on toggles, round toggles, hover buttons, bar modules
+      and icon islands use the effects curve over 200 ms (were linear,
+      150–300 ms).
+    - The toggle-switch knob moves on the fast spatial curve.
+    - Pill sliders glide over 200 ms (was linear, 120 ms).
+    - Stat rings move on the spatial curve over 500 ms.
+    - The launcher list glides to the selection on the decel curve.
+  - Only position, size, scale and opacity animate, with no animated blur,
+    so it costs about the same as before.
+  - The `PopupLayer` logic was run in a Qt 6 engine with stand-ins for the
+    Quickshell-only parts. Rows cascade in and settle exactly in place, the
+    content fades out when closing, and reopening reuses the same
+    Translates.
+
 ## 2026-12-11
 
 ### Fixed

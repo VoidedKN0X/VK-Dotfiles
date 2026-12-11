@@ -220,10 +220,11 @@ Scope {
                 }
                 compact = step;
             }
-            // after the islands have finished growing or shrinking (250 ms)
+            // after the islands have finished growing or shrinking (400 ms,
+            // common/Island.qml)
             Timer {
                 id: fitTimer
-                interval: 300
+                interval: 450
                 onTriggered: islands.fit()
             }
             onUsedChanged: fitTimer.restart()
@@ -273,15 +274,17 @@ Scope {
                 Behavior on x {
                     enabled: !bar.vertical
                     NumberAnimation {
-                        duration: 250
-                        easing.type: Easing.OutCubic
+                        duration: 400
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.curveSpatial
                     }
                 }
                 Behavior on y {
                     enabled: bar.vertical
                     NumberAnimation {
-                        duration: 250
-                        easing.type: Easing.OutCubic
+                        duration: 400
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.curveSpatial
                     }
                 }
                 vertical: bar.vertical

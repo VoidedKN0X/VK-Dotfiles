@@ -35,10 +35,12 @@ Item {
     // grows out of the frame when the first one comes, goes back in after
     // the last one
     property real progress: 0
+    // out on the spatial curve, back in on the exit curve (Theme "motion")
     Behavior on progress {
         NumberAnimation {
-            duration: 240
-            easing.type: Easing.OutCubic
+            duration: popups.showing ? Theme.durSpatial : Theme.durExit
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: popups.showing ? Theme.curveSpatial : Theme.curveExit
         }
     }
     onShowingChanged: progress = showing ? 1 : 0
@@ -68,7 +70,9 @@ Item {
         y: popups.fromBottom ? popups.height - Theme.frameSize(popups.edge, "bottom") - Theme.cornerClearance - height : Theme.frameSize(popups.edge, "top") + Theme.cornerClearance
         Behavior on height {
             NumberAnimation {
-                duration: 160
+                duration: 400
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curveSpatial
             }
         }
 
@@ -92,6 +96,27 @@ Item {
                     onActivated: Notifs.activate(modelData)
                     onClosed: modelData.dismiss()
                     onActionInvoked: action => Notifs.invoke(modelData, action)
+
+                    // a new one slides in out of the frame's edge (the list is
+                    // made again at every change: only one that just came)
+                    transform: Translate {
+                        id: arrive
+                    }
+                    NumberAnimation {
+                        id: arriveAnim
+                        target: arrive
+                        property: "x"
+                        to: 0
+                        duration: Theme.durSpatial
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Theme.curveSpatial
+                    }
+                    Component.onCompleted: {
+                        if (Date.now() - (Notifs.arrived[card.modelData.id] ?? 0) < 1000) {
+                            arriveAnim.from = (popups.side === "right" ? 1 : -1) * popups.fullWidth;
+                            arriveAnim.start();
+                        }
+                    }
 
                     Timer {
                         interval: Notifs.timeoutFor(card.modelData) * 1000

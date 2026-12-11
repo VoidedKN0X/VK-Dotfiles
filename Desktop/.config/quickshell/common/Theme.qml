@@ -192,4 +192,48 @@ Singleton {
     readonly property string iconClose: String.fromCodePoint(0xf0156)
     readonly property string iconDown: String.fromCodePoint(0xf0140)
     readonly property string iconUp: String.fromCodePoint(0xf0143)
+
+    // ── motion ────────────────────────────────────────────────────────────
+    // The Material 3 Expressive curves (the ones Caelestia and illogical-
+    // impulse use), as easing.type: Easing.BezierSpline with one of these as
+    // easing.bezierCurve:
+    //   spatial       things that move or grow (panels, notifications, the
+    //                 islands): fast, about 1.5% past the target, settles
+    //   fastSpatial   small things only (content rows, toggles, the volume
+    //                 popup, hover): quicker, about 9% past the target
+    //   effects       fading and colors: never past the target, no flicker
+    //   decel         slowing down to a stop, nothing past it (levels, lists)
+    //   exit          closing: starts slowly and speeds up, out of the way
+    readonly property list<real> curveSpatial: [0.38, 1.21, 0.22, 1, 1, 1]
+    readonly property list<real> curveFastSpatial: [0.42, 1.67, 0.21, 0.9, 1, 1]
+    readonly property list<real> curveEffects: [0.34, 0.8, 0.34, 1, 1, 1]
+    readonly property list<real> curveDecel: [0.05, 0.7, 0.1, 1, 1, 1]
+    readonly property list<real> curveExit: [0.3, 0, 0.8, 0.15, 1, 1]
+    readonly property int durSpatial: 500
+    readonly property int durFastSpatial: 350
+    readonly property int durEffects: 200
+    readonly property int durExit: 220
+    // between one row of a popup's content and the next (PopupLayer.qml)
+    readonly property int durStagger: 34
+
+    // where one of the curves above is at x (0..1): for motion worked out by
+    // hand (PopupLayer.qml). 0 before, 1 after; the spatial curves go a
+    // little over 1 on the way.
+    function ease(curve, x) {
+        if (x <= 0)
+            return 0;
+        if (x >= 1)
+            return 1;
+        const x1 = curve[0], y1 = curve[1], x2 = curve[2], y2 = curve[3];
+        const at = (t, a, b) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+        let lo = 0, hi = 1, t = x;
+        for (let i = 0; i < 24; i++) {
+            if (at(t, x1, x2) < x)
+                lo = t;
+            else
+                hi = t;
+            t = (lo + hi) / 2;
+        }
+        return at(t, y1, y2);
+    }
 }
