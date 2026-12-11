@@ -25,7 +25,9 @@ Rectangle {
 
     Behavior on color {
         ColorAnimation {
-            duration: 150
+            duration: Theme.durEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curveEffects
         }
     }
 
@@ -38,8 +40,9 @@ Rectangle {
         color: toggle.checked ? Theme.onAccent : Theme.fg
         Behavior on x {
             NumberAnimation {
-                duration: 150
-                easing.type: Easing.OutCubic
+                duration: Theme.durFastSpatial
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curveFastSpatial
             }
         }
     }

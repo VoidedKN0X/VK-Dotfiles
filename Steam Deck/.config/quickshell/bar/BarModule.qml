@@ -48,7 +48,9 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Behavior on color {
                 ColorAnimation {
-                    duration: 200
+                    duration: Theme.durEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curveEffects
                 }
             }
         }
@@ -60,7 +62,9 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Behavior on color {
                 ColorAnimation {
-                    duration: 200
+                    duration: Theme.durEffects
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.curveEffects
                 }
             }
         }

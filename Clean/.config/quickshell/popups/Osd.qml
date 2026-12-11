@@ -40,10 +40,12 @@ Item {
 
     // grows out of the frame, goes back in when it's done
     property real progress: shown ? 1 : 0
+    // out on the fast spatial curve, back in on the exit curve (Theme "motion")
     Behavior on progress {
         NumberAnimation {
-            duration: 200
-            easing.type: Easing.OutCubic
+            duration: osd.shown ? Theme.durFastSpatial : Theme.durExit
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: osd.shown ? Theme.curveFastSpatial : Theme.curveExit
         }
     }
 
@@ -95,7 +97,9 @@ Item {
                     color: osd.muted ? Qt.alpha(Theme.fg, 0.35) : Theme.accent
                     Behavior on height {
                         NumberAnimation {
-                            duration: 80
+                            duration: 250
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.curveDecel
                         }
                     }
                 }

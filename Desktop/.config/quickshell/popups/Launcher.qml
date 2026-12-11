@@ -214,8 +214,9 @@ PopupLayer {
                 id: glide
                 target: list
                 property: "contentY"
-                duration: 150
-                easing.type: Easing.OutCubic
+                duration: Theme.durEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curveDecel
             }
 
             highlight: Rectangle {

@@ -34,7 +34,9 @@ Rectangle {
         Behavior on width {
             enabled: !drag.pressed
             NumberAnimation {
-                duration: 120
+                duration: Theme.durEffects
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Theme.curveDecel
             }
         }
     }

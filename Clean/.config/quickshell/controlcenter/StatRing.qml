@@ -56,8 +56,9 @@ Column {
                     sweepAngle: 270 * Math.max(0.005, Math.min(1, ring.value / 100))
                     Behavior on sweepAngle {
                         NumberAnimation {
-                            duration: 400
-                            easing.type: Easing.OutCubic
+                            duration: Theme.durSpatial
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Theme.curveSpatial
                         }
                     }
                 }

@@ -33,7 +33,9 @@ Rectangle {
 
     Behavior on color {
         ColorAnimation {
-            duration: 150
+            duration: Theme.durEffects
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Theme.curveEffects
         }
     }
 

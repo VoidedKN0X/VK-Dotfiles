@@ -72,23 +72,141 @@ Item {
     readonly property real base: side === "top" ? holeTop : side === "bottom" ? holeBottom : side === "left" ? holeLeft : holeRight
 
     // ── growing out of the frame ─────────────────────────────────────────
-    // 0 = hidden in the frame, 1 = all the way out. Out quickly and slowing
-    // down at the end (280 ms); back in starting slowly and speeding up
-    // (220 ms). Started by hand (not a Behavior), so it also runs right after
-    // the popup is created.
+    // 0 = hidden in the frame, 1 = all the way out. Out on the spatial curve
+    // (500 ms: fast, a little past the end and back, Theme "motion"); back
+    // in on the exit curve (220 ms: starting slowly and speeding up). Started
+    // by hand (not a Behavior), so it also runs right after the popup is
+    // created.
     property real progress: 0
     NumberAnimation {
-        id: slide
+        id: slideOut
         target: popupLayer
         property: "progress"
+        duration: Theme.durSpatial
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curveSpatial
+    }
+    NumberAnimation {
+        id: slideIn
+        target: popupLayer
+        property: "progress"
+        duration: Theme.durExit
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curveExit
     }
     function slideTo(value) {
-        slide.stop();
-        slide.from = progress;
-        slide.to = value;
-        slide.duration = value > progress ? 280 : 220;
-        slide.easing.type = value > progress ? Easing.OutQuint : Easing.InCubic;
-        slide.start();
+        const opening = value > progress;
+        slideOut.stop();
+        slideIn.stop();
+        const anim = opening ? slideOut : slideIn;
+        anim.from = progress;
+        anim.to = value;
+        anim.start();
+        if (opening)
+            startCascade();
+        else
+            fadeContent();
+    }
+
+    // ── the content following the panel ──────────────────────────────────
+    // Opening, the content's rows come a beat after the panel, one after the
+    // other (durStagger apart): each fades in (effects curve) and slides the
+    // last bit out of the frame's edge (fast spatial curve). The rows are
+    // the content's own items, or the items of its one layout. Closing, the
+    // whole content fades out quickly while the panel goes back in.
+    readonly property int cascadeDelay: 70
+    // at most this many rows get their own beat; the rest come with the last
+    readonly property int cascadeSteps: 12
+    property var rows: []
+    property var shifts: []
+    // the Translate made for a row (kept, so opening again makes no new ones)
+    property var shiftOwners: []
+    property var shiftObjects: []
+    property real cascadeTime: 0
+    onCascadeTimeChanged: applyCascade()
+    NumberAnimation {
+        id: cascade
+        target: popupLayer
+        property: "cascadeTime"
+        from: 0
+    }
+    NumberAnimation {
+        id: contentFade
+        target: inner
+        property: "opacity"
+        to: 0
+        duration: 110
+        easing.type: Easing.BezierSpline
+        easing.bezierCurve: Theme.curveEffects
+    }
+    // which way a row comes from: out of the frame's edge
+    readonly property real cascadeOffset: side === "top" ? -14 : side === "bottom" ? 14 : side === "left" ? -22 : 22
+    function contentRows() {
+        const shown = Array.from(inner.children).filter(c => c.visible && (c.width > 0 || c.height > 0));
+        if (shown.length === 1) {
+            const inside = Array.from(shown[0].children).filter(c => c.visible && (c.width > 0 || c.height > 0));
+            if (inside.length > 1)
+                return inside;
+        }
+        return shown;
+    }
+    function shiftFor(row) {
+        const i = shiftOwners.indexOf(row);
+        if (i >= 0)
+            return shiftObjects[i];
+        // a row with transforms of its own only fades
+        if (row.transform.length > 0)
+            return null;
+        const t = Qt.createQmlObject("import QtQuick\nTranslate {}", row);
+        row.transform = [t];
+        shiftOwners.push(row);
+        shiftObjects.push(t);
+        return t;
+    }
+    function startCascade() {
+        contentFade.stop();
+        inner.opacity = 1;
+        rows = contentRows();
+        shifts = rows.map(r => shiftFor(r));
+        cascade.stop();
+        cascade.to = cascadeDelay + Theme.durStagger * Math.min(rows.length, cascadeSteps) + Theme.durFastSpatial;
+        cascade.duration = cascade.to;
+        cascadeTime = 0;
+        applyCascade();
+        cascade.start();
+    }
+    function applyCascade() {
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row)
+                continue;
+            const t = cascadeTime - cascadeDelay - Theme.durStagger * Math.min(i, cascadeSteps);
+            row.opacity = Theme.ease(Theme.curveEffects, t / Theme.durEffects);
+            const shift = shifts[i];
+            if (shift) {
+                const off = (1 - Theme.ease(Theme.curveFastSpatial, t / Theme.durFastSpatial)) * cascadeOffset;
+                shift.x = acrossLeftRight ? off : 0;
+                shift.y = acrossLeftRight ? 0 : off;
+            }
+        }
+    }
+    // every row where it belongs, fully shown (closing: the content fades as
+    // a whole instead)
+    function fadeContent() {
+        cascade.stop();
+        cascadeTime = cascade.to ?? 0;
+        for (let i = 0; i < rows.length; i++) {
+            if (rows[i])
+                rows[i].opacity = 1;
+            if (shifts[i]) {
+                shifts[i].x = 0;
+                shifts[i].y = 0;
+            }
+        }
+        rows = [];
+        shifts = [];
+        contentFade.from = inner.opacity;
+        contentFade.restart();
     }
     onOpenChanged: {
         slideTo(open ? 1 : 0);
