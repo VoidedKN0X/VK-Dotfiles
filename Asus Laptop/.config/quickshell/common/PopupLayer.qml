@@ -73,10 +73,11 @@ Item {
 
     // ── growing out of the frame ─────────────────────────────────────────
     // 0 = hidden in the frame, 1 = all the way out. Out on the spatial curve
-    // (500 ms: fast, a little past the end and back, Theme "motion"); back
-    // in on the exit curve (220 ms: starting slowly and speeding up). Started
-    // by hand (not a Behavior), so it also runs right after the popup is
-    // created.
+    // (500 ms: fast, a little past the end and back, Theme "motion"). Back
+    // in: the content zips up and the panel follows it (closing, below);
+    // a side panel, or a popup without rows, goes back fast from the start
+    // (effects curve, 170 ms). Started by hand (not a Behavior), so it also runs right
+    // after the popup is created.
     property real progress: 0
     NumberAnimation {
         id: slideOut
@@ -90,30 +91,41 @@ Item {
         id: slideIn
         target: popupLayer
         property: "progress"
-        duration: Theme.durExit
+        duration: 170
+        // fast at the start, like the opening (the exit curve starts slowly,
+        // which felt slow here)
         easing.type: Easing.BezierSpline
-        easing.bezierCurve: Theme.curveExit
+        easing.bezierCurve: Theme.curveEffects
+    }
+    // a side panel goes in once its rows have folded away
+    Timer {
+        id: slideInWait
+        onTriggered: slideIn.start()
     }
     function slideTo(value) {
         const opening = value > progress;
         slideOut.stop();
         slideIn.stop();
-        const anim = opening ? slideOut : slideIn;
-        anim.from = progress;
-        anim.to = value;
-        anim.start();
-        if (opening)
+        slideInWait.stop();
+        leave.stop();
+        if (opening) {
+            slideOut.from = progress;
+            slideOut.to = value;
+            slideOut.start();
             startCascade();
-        else
-            fadeContent();
+        } else {
+            slideIn.from = progress;
+            slideIn.to = value;
+            closeContent();
+        }
     }
 
     // ── the content following the panel ──────────────────────────────────
     // Opening, the content's rows come with the panel, one after the other
     // (durStagger apart): each fades in (effects curve) and slides the last
     // bit out of the frame's edge (fast spatial curve). The rows are the
-    // content's own items, or the items of its one layout. Closing, the
-    // whole content fades out quickly while the panel goes back in.
+    // content's own items, or the items of its one layout. Closing, they
+    // leave in reverse (below).
     readonly property int cascadeDelay: 30
     // at most this many rows get their own beat; the rest come with the last
     readonly property int cascadeSteps: 12
@@ -197,6 +209,8 @@ Item {
         rows = found;
         delays = when;
     }
+    // and the Scale it folds with when closing
+    property var scaleObjects: []
     function shiftFor(row) {
         const i = shiftOwners.indexOf(row);
         if (i >= 0)
@@ -205,13 +219,25 @@ Item {
         if (row.transform.length > 0)
             return null;
         const t = Qt.createQmlObject("import QtQuick\nTranslate {}", row);
-        row.transform = [t];
+        const sc = Qt.createQmlObject("import QtQuick\nScale {}", row);
+        row.transform = [t, sc];
         shiftOwners.push(row);
         shiftObjects.push(t);
+        scaleObjects.push(sc);
         return t;
+    }
+    function scaleFor(row) {
+        const i = shiftOwners.indexOf(row);
+        return i >= 0 ? scaleObjects[i] : null;
     }
     function startCascade() {
         contentFade.stop();
+        leave.stop();
+        holdContent = false;
+        for (const sc of scaleObjects) {
+            if (sc)
+                sc.yScale = 1;
+        }
         inner.opacity = 1;
         collectRows();
         shifts = rows.map(r => shiftFor(r));
@@ -237,25 +263,180 @@ Item {
             }
         }
     }
-    // every row where it belongs, fully shown (closing: the content fades as
-    // a whole instead)
-    function fadeContent() {
+    // ── closing: the content zips up ─────────────────────────────────────
+    // The row farthest from the frame's edge goes first, then the next one
+    // in, up to the edge (rows level with each other go together, 12 ms
+    // apart, all within 75 ms): each folds to half its height toward the
+    // edge (90 ms) and fades (65 ms). About as quick as the opening looks:
+    // that one is 500 ms, but almost all of its movement is in the first
+    // 75 ms (measured on a 120 fps video). The panel's edge travels from one
+    // band of rows to the next as they start folding (edgePath), so the
+    // panel shrinks right behind them, and goes the last bit in after the
+    // last row (60 ms). Meanwhile the content stays where it is
+    // (holdContent). Items that hold other rows (a card) don't fold: they
+    // fade with their last row, and the panel's edge cuts them off on the
+    // way. A side panel folds its rows the same way, bottom first, and then
+    // goes in (slideIn). A popup without rows fades as a whole.
+    // PopupLoader keeps a closing popup long enough (closeTime).
+    readonly property int zipStep: 12
+    readonly property int zipSpread: 75
+    readonly property int zipFold: 90
+    readonly property int zipFade: 65
+    readonly property int zipTail: 60
+    property bool holdContent: false
+    property bool zipping: false
+    property var leaveDelays: []
+    property var leaveFrom: []
+    property var leaveShiftFrom: []
+    property var leaveNear: []
+    property var leaveSize: []
+    property var leaveHolder: []
+    // where the panel's edge goes: [time (ms), distance from the frame's
+    // edge], from the bottom of the farthest band of rows to the top of the
+    // nearest one
+    property var edgePath: []
+    property var scales: []
+    property real leaveFromProgress: 1
+    property real leaveEndDepth: 0
+    property real leaveTime: 0
+    onLeaveTimeChanged: applyLeave()
+    NumberAnimation {
+        id: leave
+        target: popupLayer
+        property: "leaveTime"
+        from: 0
+    }
+    function holds(a, b) {
+        for (let p = b.parent; p; p = p.parent) {
+            if (p === a)
+                return true;
+        }
+        return false;
+    }
+    function closeContent() {
         cascade.stop();
-        cascadeTime = cascade.to ?? 0;
-        for (let i = 0; i < rows.length; i++) {
-            if (rows[i])
-                rows[i].opacity = 1;
-            if (shifts[i]) {
-                shifts[i].x = 0;
-                shifts[i].y = 0;
+        if (rows.length === 0) {
+            contentFade.from = inner.opacity;
+            contentFade.restart();
+            slideIn.start();
+            return;
+        }
+        const pos = rows.map(r => {
+            if (!r)
+                return { y: 0, h: 0 };
+            const pt = r.mapToItem(inner, 0, 0);
+            return { y: pt.y, h: r.height };
+        });
+        // how far each row's near side is from the frame's edge (side
+        // panels: from the top, so the bottom row goes first)
+        const near = pos.map(q => side === "top" ? q.y + padding : side === "bottom" ? inner.height - q.y - q.h + padding : q.y);
+        const keys = near.map(n => Math.round(n / 4));
+        const bands = [...new Set(keys)].sort((x, y) => y - x);
+        const step = bands.length > 1 ? Math.min(zipStep, zipSpread / (bands.length - 1)) : 0;
+        const delaysNow = keys.map(k => bands.indexOf(k) * step);
+        // a row that holds other rows leaves with the last of them
+        leaveHolder = rows.map((r, i) => rows.some((o, j) => j !== i && r && o && holds(r, o)));
+        leaveDelays = delaysNow.map((d, i) => {
+            if (!leaveHolder[i])
+                return d;
+            let last = d;
+            rows.forEach((o, j) => {
+                if (j !== i && o && holds(rows[i], o))
+                    last = Math.max(last, delaysNow[j]);
+            });
+            return last;
+        });
+        leaveNear = near;
+        leaveSize = pos.map(q => q.h);
+        leaveFrom = rows.map(r => r ? r.opacity : 0);
+        leaveShiftFrom = shifts.map(t => t ? (acrossLeftRight ? t.x : t.y) : 0);
+        scales = rows.map(r => r ? scaleFor(r) : null);
+        zipping = !acrossLeftRight;
+        leaveFromProgress = progress;
+        const foldEnd = Math.max(...leaveDelays) + zipFold;
+        // each band of rows: when it starts folding, and its far side
+        const path = [];
+        let nearest = Infinity;
+        bands.forEach((k, b) => {
+            let far = -Infinity;
+            rows.forEach((r, i) => {
+                if (r && !leaveHolder[i] && keys[i] === k)
+                    far = Math.max(far, near[i] + pos[i].h);
+            });
+            if (far > -Infinity)
+                path.push([b * step, far]);
+        });
+        rows.forEach((r, i) => {
+            if (r && !leaveHolder[i])
+                nearest = Math.min(nearest, near[i]);
+        });
+        if (path.length > 0)
+            path.push([foldEnd, nearest === Infinity ? 0 : nearest]);
+        edgePath = path;
+        leaveEndDepth = 0;
+        if (zipping) {
+            holdContent = true;
+            leave.to = foldEnd + zipTail;
+        } else {
+            leave.to = foldEnd;
+            slideInWait.interval = Math.max(...leaveDelays) + zipFade;
+            slideInWait.start();
+        }
+        leave.duration = leave.to;
+        leaveTime = 0;
+        leave.start();
+    }
+    // the panel's edge at time t: from band to band along edgePath
+    function edgeAt(t) {
+        const path = edgePath;
+        if (path.length === 0)
+            return 0;
+        if (t <= path[0][0])
+            return path[0][1];
+        for (let i = 1; i < path.length; i++) {
+            if (t <= path[i][0]) {
+                const span = path[i][0] - path[i - 1][0];
+                const f = span > 0 ? (t - path[i - 1][0]) / span : 1;
+                return path[i - 1][1] + (path[i][1] - path[i - 1][1]) * f;
             }
         }
-        rows = [];
-        delays = [];
-        shifts = [];
-        contentFade.from = inner.opacity;
-        contentFade.restart();
+        return path[path.length - 1][1];
     }
+    function applyLeave() {
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row)
+                continue;
+            const t = leaveTime - leaveDelays[i];
+            const e = Theme.ease(Theme.curveStandard, t / zipFold);
+            row.opacity = leaveFrom[i] * (1 - Theme.ease(Theme.curveEffects, t / zipFade));
+            const shift = shifts[i];
+            if (shift) {
+                const off = leaveShiftFrom[i] * (1 - e);
+                shift.x = acrossLeftRight ? off : 0;
+                shift.y = acrossLeftRight ? 0 : off;
+            }
+            if (leaveHolder[i])
+                continue;
+            const sc = scales[i];
+            if (sc) {
+                sc.origin.y = side === "bottom" ? row.height : 0;
+                sc.yScale = 1 - 0.5 * e;
+            }
+        }
+        if (!zipping)
+            return;
+        const foldEnd = leave.to - zipTail;
+        let depth;
+        if (leaveTime <= foldEnd) {
+            depth = Math.min(edgeAt(leaveTime) + padding, leaveFromProgress * body.depth);
+            leaveEndDepth = depth;
+        } else {
+            depth = leaveEndDepth * (1 - Theme.ease(Theme.curveStandard, (leaveTime - foldEnd) / zipTail));
+        }
+        progress = body.depth > 0 ? Math.max(0, depth / body.depth) : 0;
+    }
+
     onOpenChanged: {
         // a new popup: the start gate opens it
         if (!started)
@@ -299,10 +480,11 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // the panel at its full size, its far edge at the edge of what's shown
+        // the panel at its full size, its far edge at the edge of what's
+        // shown; closing, the content stays where it is instead (holdContent)
         Item {
             x: (popupLayer.side === "left" ? shown.width - body.width : 0)
-            y: (popupLayer.side === "top" ? shown.height - body.height : 0)
+            y: popupLayer.holdContent ? (popupLayer.side === "bottom" ? shown.height - body.height : 0) : (popupLayer.side === "top" ? shown.height - body.height : 0)
             width: body.width
             height: body.height
 
