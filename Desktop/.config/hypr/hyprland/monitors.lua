@@ -1,6 +1,6 @@
 -- DP-1 runs SDR by default (accurate for photo editing). HDR turns on by
 -- itself for fullscreen HDR games/video (render.cm_auto_hdr), or manually
--- with SUPER + SHIFT + D (needed for YouTube in Chromium, which only offers
+-- with SUPER + SHIFT + D (needed for YouTube in Helium, which only offers
 -- HDR when the screen is already in HDR mode when the page loads)
 local dp1 = {
     output = "DP-1",

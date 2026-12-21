@@ -453,7 +453,7 @@ switcher float in the middle.
 | <kbd>Super</kbd> + <kbd>L</kbd> | Lock screen |
 | <kbd>Super</kbd> + <kbd>R</kbd> | Restart Quickshell |
 | <kbd>Super</kbd> + <kbd>B</kbd> | Move the bar between the top and the left edge (desktop: the main monitor's bar) |
-| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> *(desktop)* | HDR on/off on the main monitor (needed for HDR on YouTube in Chromium: turn it on, then reload the video) |
+| <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> *(desktop)* | HDR on/off on the main monitor (needed for HDR on YouTube in Helium: turn it on, then reload the video) |
 | <kbd>Super</kbd> + <kbd>M</kbd> | Log out |
 | <kbd>Print</kbd> | Screenshot (copied + saved to `~/Pictures/Screenshots`) |
 | <kbd>Shift</kbd> + <kbd>Print</kbd> | Screenshot of a selected area (draw on it, then Enter: copied + saved) |

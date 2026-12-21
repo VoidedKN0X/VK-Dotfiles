@@ -78,7 +78,6 @@ PACMAN_PKGS=(
     qt6-multimedia-ffmpeg
     jre-openjdk
     sbctl
-    chromium
     xdg-user-dirs
     hyprland
     hyprlock
@@ -164,6 +163,8 @@ PACMAN_PKGS=(
     wireplumber
     cava
     # in the CachyOS repo (were installed through yay before)
+    # Helium browser (Chromium-based; replaces chromium)
+    helium-browser-bin
     jdownloader2
     auto-cpufreq
     claude-desktop

@@ -82,7 +82,6 @@ PACMAN_PKGS=(
     vulkan-radeon
     lib32-vulkan-radeon
     sbctl
-    chromium
     xdg-user-dirs
     hyprland
     hyprlock
@@ -169,6 +168,8 @@ PACMAN_PKGS=(
     bluez-utils
     libnotify
     # in the CachyOS repo (were installed through yay before)
+    # Helium browser (Chromium-based; replaces chromium)
+    helium-browser-bin
     faugus-launcher
     jdownloader2
     claude-desktop

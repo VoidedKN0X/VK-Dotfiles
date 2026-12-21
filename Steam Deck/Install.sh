@@ -82,7 +82,6 @@ PACMAN_PKGS=(
     jre-openjdk
     vulkan-radeon
     lib32-vulkan-radeon
-    chromium
     xdg-user-dirs
     hyprland
     hyprlock
@@ -165,6 +164,8 @@ PACMAN_PKGS=(
     libnotify
     squeekboard
     # in the CachyOS repo (were installed through yay before)
+    # Helium browser (Chromium-based; replaces chromium)
+    helium-browser-bin
     jdownloader2
     auto-cpufreq
     claude-desktop
