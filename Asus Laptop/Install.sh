@@ -269,10 +269,10 @@ vk_copy_configs
 # KDE / Kirigami apps in dark colors (the WiVRn dashboard, EasyEffects, ...)
 vk_kde_dark
 vk_hyprlock_password
-# File Roller (Hyprland doesn't blur behind it) and LibreWolf (it takes its
-# address bar colors from GTK, so its suggestions would have no background)
+# File Roller (Hyprland doesn't blur behind it), LibreWolf and Helium (they take
+# address bar colors from GTK, so their suggestions would have no background)
 # start without the GTK glass
-vk_app_entries org.gnome.FileRoller librewolf
+vk_app_entries org.gnome.FileRoller librewolf helium
 vk_prism_icons
 # Prism Launcher: GameMode and tuned Java arguments
 vk_prism_tune

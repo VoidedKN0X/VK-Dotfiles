@@ -1,5 +1,5 @@
 [Default Applications]
-# Generated from the apps installed in this profile: web -> LibreWolf, text and
+# Generated from the apps installed in this profile: web -> Helium, text and
 # code -> VSCodium, images -> Ristretto (RAW photos: RapidRAW, editor-only
 # formats: GIMP), video and audio -> VLC, PDF/comics -> Papers, office files ->
 # LibreOffice, archives -> File Roller, 3D prints -> OrcaSlicer, CAD -> FreeCAD
@@ -352,7 +352,7 @@ application/x-xz=org.gnome.FileRoller.desktop
 application/x-xzpdf=org.gnome.Papers.desktop
 application/x-zoo=org.gnome.FileRoller.desktop
 application/x-zstd-compressed-tar=org.gnome.FileRoller.desktop
-application/xhtml+xml=librewolf.desktop
+application/xhtml+xml=helium.desktop
 application/xliff+xml=codium.desktop
 application/xml-dtd=codium.desktop
 application/xml-external-parsed-entity=codium.desktop
@@ -562,7 +562,7 @@ text/css=codium.desktop
 text/csv-schema=codium.desktop
 text/csv=codium.desktop
 text/enriched=codium.desktop
-text/html=librewolf.desktop
+text/html=helium.desktop
 text/javascript=codium.desktop
 text/julia=codium.desktop
 text/markdown=codium.desktop
@@ -771,7 +771,7 @@ x-content/video-bluray=vlc-openbd.desktop
 x-content/video-dvd=vlc-opendvd.desktop
 x-content/video-svcd=vlc-openvcd.desktop
 x-content/video-vcd=vlc-openvcd.desktop
-x-scheme-handler/about=librewolf.desktop
+x-scheme-handler/about=helium.desktop
 x-scheme-handler/bambustudio=orca-slicer.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 x-scheme-handler/claude=com.anthropic.Claude.desktop
@@ -780,8 +780,8 @@ x-scheme-handler/discord=discord.desktop
 x-scheme-handler/element=io.element.Element.desktop
 x-scheme-handler/geo=openstreetmap-geo-handler.desktop
 x-scheme-handler/heroic=com.heroicgameslauncher.hgl.desktop
-x-scheme-handler/http=librewolf.desktop
-x-scheme-handler/https=librewolf.desktop
+x-scheme-handler/http=helium.desktop
+x-scheme-handler/https=helium.desktop
 x-scheme-handler/icy=vlc.desktop
 x-scheme-handler/icyx=vlc.desktop
 x-scheme-handler/io.element.desktop=io.element.Element.desktop
@@ -804,7 +804,7 @@ x-scheme-handler/ssh=ktelnetservice6.desktop
 x-scheme-handler/steam=steam.desktop
 x-scheme-handler/steamlink=steam.desktop
 x-scheme-handler/telnet=ktelnetservice6.desktop
-x-scheme-handler/unknown=librewolf.desktop
+x-scheme-handler/unknown=helium.desktop
 x-scheme-handler/vnd.libreoffice.cmis=libreoffice-startcenter.desktop
 x-scheme-handler/vnd.libreoffice.command=libreoffice-startcenter.desktop
 x-scheme-handler/vnd.sun.star.webdav=libreoffice-startcenter.desktop

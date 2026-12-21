@@ -5,10 +5,15 @@ Changes to VK-Dotfiles, newest first.
 ## 2026-12-21
 
 ### Changed
+- **All profiles: Helium is the default browser** (`hypr/variables.lua`,
+  `mimeapps.list`). <kbd>Super</kbd> + <kbd>W</kbd> opens it, and so do links
+  and web pages (`http`, `https`, `about`, HTML, XHTML). It starts without the
+  GTK glass like LibreWolf (`solid-gtk.sh`, its launcher entry through
+  `vk_app_entries`). Firefox add-on files still open in LibreWolf, which
+  stays installed. Clean: Helium replaces Firefox (`Install.sh`, README).
 - **All profiles: Helium replaces Chromium** (`Install.sh`). Helium
   (`helium-browser-bin`, Chromium-based) comes from the CachyOS repo, which
-  every profile already adds. LibreWolf stays the default browser
-  (<kbd>Super</kbd> + <kbd>W</kbd>, links). Running `Install.sh` again
+  every profile already adds. Running `Install.sh` again
   doesn't remove Chromium from a machine that has it:
   `sudo pacman -Rns chromium` does. The HDR note for YouTube (README,
   Desktop `hypr/hyprland/monitors.lua`) now names Helium.

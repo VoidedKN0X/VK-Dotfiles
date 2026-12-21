@@ -96,7 +96,7 @@ PACMAN_PKGS=(
     grim
 
     # apps the keybinds and bar buttons open
-    firefox
+    helium-browser-bin
     thunar
     thunar-volman
     thunar-archive-plugin
@@ -239,10 +239,10 @@ vk_copy_configs
 # KDE / Kirigami apps in dark colors (the WiVRn dashboard, EasyEffects, ...)
 vk_kde_dark
 # hide helper apps (settings tools, foot server, ...) from the launcher, and
-# File Roller (Hyprland doesn't blur behind it) and Firefox (it takes its
+# File Roller (Hyprland doesn't blur behind it) and Helium (it can take its
 # address bar colors from GTK, so its suggestions would have no background)
 # without the GTK glass
-vk_app_entries org.gnome.FileRoller firefox
+vk_app_entries org.gnome.FileRoller helium
 # GameMode for games (with the gaming extras; else its config goes): the
 # gamemode group (higher priority for games) and GameMode on in Heroic when
 # it's set up

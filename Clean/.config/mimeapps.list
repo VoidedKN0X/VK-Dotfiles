@@ -1,7 +1,7 @@
 [Default Applications]
-# Folders open in Thunar, links in Firefox. Add your own defaults here (or let
+# Folders open in Thunar, links in Helium. Add your own defaults here (or let
 # your apps set them).
 inode/directory=thunar.desktop
-x-scheme-handler/http=firefox.desktop
-x-scheme-handler/https=firefox.desktop
-text/html=firefox.desktop
+x-scheme-handler/http=helium.desktop
+x-scheme-handler/https=helium.desktop
+text/html=helium.desktop

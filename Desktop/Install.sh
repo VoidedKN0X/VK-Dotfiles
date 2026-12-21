@@ -274,10 +274,11 @@ vk_copy_configs
 vk_kde_dark
 vk_hyprlock_password
 # LACT, Faugus Launcher and File Roller (Hyprland doesn't blur behind them)
-# and LibreWolf (its address bar suggestions had no background) start without
+# and LibreWolf and Helium (their address bar suggestions can lose their
+# background: they take colors from GTK) start without
 # the GTK glass
 vk_app_entries io.github.ilya_zlobintsev.LACT io.github.Faugus.faugus-launcher \
-    io.github.Faugus.faugus-launcher.shortcut org.gnome.FileRoller librewolf
+    io.github.Faugus.faugus-launcher.shortcut org.gnome.FileRoller librewolf helium
 vk_easyeffects_presets
 vk_prism_icons
 # Prism Launcher: GameMode and tuned Java arguments

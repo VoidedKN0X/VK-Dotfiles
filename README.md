@@ -215,7 +215,7 @@ graphics chips and installs their drivers itself.
 - **Programs:** only what the config uses: Hyprland, hyprlock, hypridle, Quickshell, foot,
   wallust, cava, playerctl, cliphist, grim, Thunar, btop, pavucontrol, NetworkManager, KDE Connect
   (with sshfs and kdialog), yubikey-touch-detector, libqalculate, zsh + Oh My Zsh, fastfetch, the GTK/Qt themes (with Kvantum for the Qt glass), icons, cursor and fonts,
-  and Firefox (for <kbd>Super</kbd> + <kbd>W</kbd>; change `browser` in
+  and Helium (for <kbd>Super</kbd> + <kbd>W</kbd> and links; change `browser` in
   `hypr/variables.lua` to use another).
 - **Login:** greetd + tuigreet, in pastel colors of your wallpaper.
 - **Your hardware (detected):**
