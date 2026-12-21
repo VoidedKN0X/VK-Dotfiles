@@ -7,7 +7,9 @@ Changes to VK-Dotfiles, newest first.
 ### Changed
 - **All profiles: Helium is the default browser** (`hypr/variables.lua`,
   `mimeapps.list`). <kbd>Super</kbd> + <kbd>W</kbd> opens it, and so do links
-  and web pages (`http`, `https`, `about`, HTML, XHTML). It starts without the
+  and web pages: the same five entries Helium writes when it's made the
+  default in its settings (`text/html` and `http`, `https`, `about`,
+  `unknown` links; XHTML stays with LibreWolf). It starts without the
   GTK glass like LibreWolf (`solid-gtk.sh`, its launcher entry through
   `vk_app_entries`). Firefox add-on files still open in LibreWolf, which
   stays installed. Clean: Helium replaces Firefox (`Install.sh`, README).
