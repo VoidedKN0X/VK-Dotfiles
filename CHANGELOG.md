@@ -2,6 +2,18 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-12-26
+
+### Changed
+- **Desktop: the Stream Deck's serial number is no longer in the repo**
+  (`.config/opendeck/`, `Install.sh`, `install-common.sh`). OpenDeck names a
+  device's profiles after that number; in the repo they're called
+  `sd-YOUR-SERIAL` now. After copying the configs, `Install.sh` reads the
+  number from the connected Stream Deck Mini and gives the profiles that name
+  (new `vk_opendeck_profile`), so the buttons, their images and the OBS page
+  are there right away. Without one connected it says so: connect it and run
+  `Install.sh` again.
+
 ## 2026-12-21
 
 ### Changed

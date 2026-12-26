@@ -457,7 +457,7 @@
       "settings": {
         "anticlockwise": "Default",
         "clockwise": "Default",
-        "device": "sd-A00DA5421JU26U",
+        "device": "sd-YOUR-SERIAL",
         "profile": "OBS"
       },
       "states": [

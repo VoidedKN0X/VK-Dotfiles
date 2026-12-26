@@ -566,6 +566,34 @@ vk_copy_configs() {
     cp "$PROFILE_DIR/.zshrc" "$HOME/.zshrc"
 }
 
+# OpenDeck names a Stream Deck's profiles after the device's serial number, and
+# the repo (public) has them as "sd-YOUR-SERIAL". Here they get the number of
+# the Stream Deck Mini that's connected: read from the system, so OpenDeck
+# doesn't have to run. Without one connected they stay under that name, which
+# OpenDeck ignores: connect it and run Install.sh again.
+vk_opendeck_profile() {
+    local od="$HOME/.config/opendeck" name=sd-YOUR-SERIAL d serial done=0
+    [[ -d "$od/profiles/$name" ]] || return 0
+    for d in /sys/bus/usb/devices/*; do
+        # Elgato, Stream Deck Mini (both versions): six keys, as in the profile
+        [[ "$(cat "$d/idVendor" 2>/dev/null)" == 0fd9 ]] || continue
+        case "$(cat "$d/idProduct" 2>/dev/null)" in 0063 | 0090) ;; *) continue ;; esac
+        serial="$(cat "$d/serial" 2>/dev/null)"
+        [[ "$serial" =~ ^[A-Za-z0-9]+$ ]] || continue
+        mkdir -p "$od/profiles/sd-$serial" "$od/images/sd-$serial"
+        cp -r "$od/profiles/$name/." "$od/profiles/sd-$serial/"
+        cp -r "$od/images/$name/." "$od/images/sd-$serial/"
+        cp "$od/profiles/$name.json" "$od/profiles/sd-$serial.json"
+        sed -i "s/$name/sd-$serial/g" "$od/profiles/sd-$serial/"*.json
+        done=1
+    done
+    if [[ $done == 1 ]]; then
+        rm -rf "$od/profiles/$name" "$od/profiles/$name.json" "$od/images/$name"
+    else
+        warn "no Stream Deck Mini connected: its buttons aren't set up. Connect it and run Install.sh again"
+    fi
+}
+
 # KDE's color scheme (~/.config/kdeglobals): Breeze Dark. Apps made with KDE's
 # Kirigami (the WiVRn dashboard, EasyEffects, Kdenlive, Partition Manager)
 # take their colors from it instead of Kvantum, and without it they're light.
