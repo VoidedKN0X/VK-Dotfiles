@@ -2,6 +2,14 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-12-29
+
+### Changed
+- **Desktop, Asus Laptop, Steam Deck: Firefox add-on files open in LibreWolf**
+  (`mimeapps.list`, `application/x-xpinstall`). Helium is Chromium-based and
+  can't install them. Everything else for the web still opens in Helium, the
+  default browser. Clean doesn't install LibreWolf and has no entry for them.
+
 ## 2026-12-26
 
 ### Changed
