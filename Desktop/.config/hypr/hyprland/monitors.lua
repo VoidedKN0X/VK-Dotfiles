@@ -1,7 +1,7 @@
--- DP-1 runs SDR by default (accurate for photo editing). HDR turns on by
--- itself for fullscreen HDR games/video (render.cm_auto_hdr), or manually
--- with SUPER + SHIFT + D (needed for YouTube in Helium, which only offers
--- HDR when the screen is already in HDR mode when the page loads)
+-- DP-1 runs SDR by default (accurate for photo editing). HDR only turns on by
+-- hand, with SUPER + SHIFT + D, never by itself for fullscreen games or video
+-- (render.cm_auto_hdr). For YouTube in Helium, turn it on before the page
+-- loads: it only offers HDR when the screen is already in HDR mode
 local dp1 = {
     output = "DP-1",
     mode = "3440x1440@280",
@@ -65,7 +65,7 @@ hl.monitor({
 
 hl.config({
     render = {
-        cm_auto_hdr = 1,  -- HDR only while fullscreen HDR content is on screen
+        cm_auto_hdr = 0,  -- never switch to HDR by itself (Hyprland's default is 1: on)
     },
 })
 

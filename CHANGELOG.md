@@ -5,6 +5,10 @@ Changes to VK-Dotfiles, newest first.
 ## 2026-12-29
 
 ### Changed
+- **Desktop: HDR only turns on by hand** (`hypr/hyprland/monitors.lua`,
+  `render.cm_auto_hdr = 0`). The main monitor no longer switches to HDR by
+  itself for fullscreen games and video; <kbd>Super</kbd> + <kbd>Shift</kbd> +
+  <kbd>D</kbd> still switches it on and off. README updated.
 - **Desktop, Asus Laptop, Steam Deck: Firefox add-on files open in LibreWolf**
   (`mimeapps.list`, `application/x-xpinstall`). Helium is Chromium-based and
   can't install them. Everything else for the web still opens in Helium, the
