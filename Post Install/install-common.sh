@@ -594,6 +594,33 @@ vk_opendeck_profile() {
     fi
 }
 
+# The SteelSeries Alias microphone's light: a purple breathing effect instead
+# of its built-in rainbow (~/.local/bin/alias-breathe, a user service that
+# waits for the microphone when it isn't connected). The udev rule lets the
+# logged-in user control the microphone's lights. After vk_copy_configs: that
+# copies the service.
+vk_alias_mic() {
+    [[ -f "$PROFILE_DIR/.local/bin/alias-breathe" ]] || return 0
+    install -Dm755 "$PROFILE_DIR/.local/bin/alias-breathe" "$HOME/.local/bin/alias-breathe" ||
+        { warn "could not install alias-breathe (the microphone's light)"; return 0; }
+    if sudo tee /etc/udev/rules.d/60-steelseries-alias.rules >/dev/null <<'EOF'
+# Lets the logged-in user control the SteelSeries Alias microphone's lights
+# (~/.local/bin/alias-breathe).
+KERNEL=="hidraw*", ATTRS{idVendor}=="1038", ATTRS{idProduct}=="1b04", TAG+="uaccess"
+EOF
+    then
+        sudo udevadm control --reload
+        # now too, when the microphone is connected already
+        sudo udevadm trigger --action=add --subsystem-match=hidraw
+    else
+        warn "could not write the udev rule for the microphone's light"
+    fi
+    systemctl --user daemon-reload
+    # restart: a second run of Install.sh picks up a changed script
+    { systemctl --user enable alias-breathe.service && systemctl --user restart alias-breathe.service; } ||
+        warn "could not enable alias-breathe.service (systemctl --user enable --now alias-breathe.service)"
+}
+
 # KDE's color scheme (~/.config/kdeglobals): Breeze Dark. Apps made with KDE's
 # Kirigami (the WiVRn dashboard, EasyEffects, Kdenlive, Partition Manager)
 # take their colors from it instead of Kvantum, and without it they're light.

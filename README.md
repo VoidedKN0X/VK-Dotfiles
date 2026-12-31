@@ -26,7 +26,7 @@ own; the install steps they share are in `Post Install/install-common.sh`.
 
 | Profile | Machine | What's different |
 | --- | --- | --- |
-| `Desktop/` | Desktop PC | Two monitors (3440x1440 at 280 Hz + rotated 2560x1440 at 165 Hz, VRR; the main one runs SDR and switches to HDR only by hand, with <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd>), US keyboard layout, VR streaming with WiVRn, EasyEffects (with presets that switch with the output), OpenDeck for the Stream Deck (profiles and plugins), AMD GPU with LACT overclocking, CPU always on the `performance` governor, watchdogs off |
+| `Desktop/` | Desktop PC | Two monitors (3440x1440 at 280 Hz + rotated 2560x1440 at 165 Hz, VRR; the main one runs SDR and switches to HDR only by hand, with <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd>), US keyboard layout, VR streaming with WiVRn, EasyEffects (with presets that switch with the output), OpenDeck for the Stream Deck (profiles and plugins), a purple breathing light on the SteelSeries Alias microphone, AMD GPU with LACT overclocking, CPU always on the `performance` governor, watchdogs off |
 | `Asus Laptop/` | Asus laptop | Any monitor at its preferred mode, Belgian keyboard layout, touchpad gestures, battery in the bar and on the lock screen, brightness slider in the control center, media keys, screen + keyboard backlight dimming, locks when the lid closes, Intel or AMD graphics (detected at install), auto-cpufreq: full speed on AC, longest battery life on battery |
 | `Clean/` | **Any** desktop or laptop: for everyone who isn't me | Only the desktop itself and the programs it needs, with the graphics drivers for the hardware it finds (AMD, Intel, NVIDIA) and laptop or desktop power settings; none of my apps, network shares, printer or hardware settings, no Secure Boot and no YubiKey setup (see [Clean profile](#clean-profile)) |
 | `Steam Deck/` | LCD Steam Deck with the controllers removed, used as a **tablet** | Rotated built-in screen, battery in the bar and on the lock screen, touchscreen gestures, on-screen keyboard (with a button in the bar), rotate button in the control center, Valve's fan control and BIOS updates, power button = sleep, auto-login, no automatic screen lock, AMD GPU, auto-cpufreq: full speed on AC, longest battery life on battery (see [Steam Deck](#steam-deck-tablet)) |
@@ -575,7 +575,9 @@ If you're not me, look at these before running anything:
   - the TrueNAS share (`192.168.1.9:/mnt/Data/axel`);
   - the printer (`Canon_TS5350a` at `192.168.1.60`);
   - the firewall rules;
-  - the `/media` folders (desktop).
+  - the `/media` folders (desktop);
+  - the SteelSeries Alias microphone's light (desktop, `vk_alias_mic`; its color and speed are at
+    the top of `Desktop/.local/bin/alias-breathe`).
 - **`hypr/hyprland/monitors.lua`:** monitor names, resolutions, positions and which workspace goes
   where.
 - **`hypr/hyprland/input.lua`:** keyboard layout.
@@ -590,6 +592,7 @@ If you're not me, look at these before running anything:
 ```
 <profile>/                 # Desktop/, Asus Laptop/, Steam Deck/ or Clean/
 ├── .config/               # Hyprland, Quickshell, wallust, foot, btop, fastfetch, GTK/Qt themes, ...
+├── .local/                # Launcher entries, EasyEffects presets, the microphone's light (desktop), ...
 ├── .zshrc                 # Shell config
 └── Install.sh             # The profile's apps, services and own steps; the rest via install-common.sh
 

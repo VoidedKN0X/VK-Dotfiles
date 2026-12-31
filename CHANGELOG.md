@@ -2,6 +2,19 @@
 
 Changes to VK-Dotfiles, newest first.
 
+## 2026-12-31
+
+### Added
+- **Desktop: the SteelSeries Alias microphone's light breathes purple**
+  (`.local/bin/alias-breathe`, `.config/systemd/user/alias-breathe.service`,
+  new `vk_alias_mic` in `install-common.sh`). The microphone only has a fast
+  rainbow built in, so a small user service sends it the colors. `Install.sh`
+  installs and enables it, with a udev rule
+  (`/etc/udev/rules.d/60-steelseries-alias.rules`) that lets the logged-in
+  user control the light. Nothing is saved on the microphone: without the
+  service the rainbow is back. The color, speed and dimmest point are at the
+  top of the script.
+
 ## 2026-12-29
 
 ### Changed

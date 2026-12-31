@@ -1,0 +1,75 @@
+#!/usr/bin/python3
+"""Purple breathing light for the SteelSeries Alias microphone (1038:1b04).
+
+The mic only has a built-in rainbow, so the breathing is streamed to it.
+Commands (from firmware 0.22.82), all RAM-only:
+  A9 01 RR GG BB  show this colour    A3  back to the built-in rainbow
+"""
+import glob, math, os, signal, sys, time
+
+COLOR = (128, 0, 255)   # purple
+PERIOD = 4.0            # seconds per breath
+LOW = 0.0               # dimmest point, 0.0 (off) to 1.0
+FPS = 25
+
+
+def find():
+    for h in glob.glob("/sys/class/hidraw/hidraw*"):
+        try:
+            with open(h + "/device/uevent") as f:
+                if "00001038:00001B04" not in f.read():
+                    continue
+            with open(h + "/device/report_descriptor", "rb") as f:
+                if f.read(3) == b"\x06\xc0\xff":  # vendor control interface
+                    return "/dev/" + os.path.basename(h)
+        except OSError:
+            pass
+    return None
+
+
+def send(fd, *data):
+    os.write(fd, b"\0" + bytes(data).ljust(64, b"\0"))
+
+
+def breathe(fd):
+    start, last = time.monotonic(), None
+    while True:
+        t = (time.monotonic() - start) / PERIOD
+        wave = (1 - math.cos(2 * math.pi * t)) / 2
+        level = LOW + (1 - LOW) * wave ** 2.2   # even-looking fade
+        rgb = tuple(round(c * level) for c in COLOR)
+        if rgb != last:
+            send(fd, 0xA9, 1, *rgb)
+            last = rgb
+        time.sleep(1 / FPS)
+
+
+def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    said = None
+    while True:
+        dev, msg = find(), "waiting for the microphone"
+        if dev:
+            try:
+                fd = os.open(dev, os.O_RDWR)
+                try:
+                    print("breathing on", dev, flush=True)
+                    said = None
+                    breathe(fd)
+                except (SystemExit, KeyboardInterrupt):
+                    send(fd, 0xA3)
+                    raise
+                finally:
+                    os.close(fd)
+            except OSError as e:
+                msg = f"{dev}: {e.strerror}"
+        if msg != said:
+            print(msg, flush=True)
+            said = msg
+        time.sleep(2)
+
+
+try:
+    main()
+except KeyboardInterrupt:
+    pass

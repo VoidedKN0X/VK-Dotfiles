@@ -272,6 +272,8 @@ KEEP_IF_EXISTS=(
 vk_copy_configs
 # the Stream Deck's profiles under its own serial number
 vk_opendeck_profile
+# the SteelSeries Alias microphone's light: purple breathing
+vk_alias_mic
 # KDE / Kirigami apps in dark colors (the WiVRn dashboard, EasyEffects, ...)
 vk_kde_dark
 vk_hyprlock_password

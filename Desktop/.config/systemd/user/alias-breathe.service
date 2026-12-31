@@ -1,0 +1,10 @@
+[Unit]
+Description=Purple breathing light on the SteelSeries Alias microphone
+
+[Service]
+ExecStart=%h/.local/bin/alias-breathe
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
