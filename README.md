@@ -80,7 +80,9 @@ It does the following:
    The installer switches only the base system from archinstall to the CachyOS builds.
 3. Installs the packages (pacman), then `yay` and the AUR packages.
 4. Installs Oh My Zsh (keeping your `.zshrc`) and sets zsh as your shell.
-5. Removes leftover build dependencies and cleans the package caches.
+5. Removes leftover build dependencies and cleans the package caches. Then sets up the ESP32
+   tools (`arduino-cli`, `esptool`): access to the serial ports (the `uucp` group) and
+   Espressif's compiler and libraries (a big download, in `~/.arduino15`).
 6. Enables the services (CUPS, Bluetooth, Syncthing, fstrim, ...) and the greetd login screen.
 7. Sets up tuigreet, the TrueNAS network share, the printer and the ufw firewall (rules for
    Syncthing, LocalSend, OrcaSlicer, plus WiVRn on the desktop).

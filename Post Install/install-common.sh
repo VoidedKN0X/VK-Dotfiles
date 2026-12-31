@@ -218,6 +218,19 @@ vk_cleanup() {
     yay -Sc --noconfirm || warn "cache cleanup failed"
 }
 
+# ESP32 boards: the uucp group (it owns the serial ports, /dev/ttyUSB* and
+# /dev/ttyACM*; active after the next login), and Espressif's compiler and
+# libraries for arduino-cli (a big download, in ~/.arduino15).
+vk_esp32() {
+    local url=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+    id -nG "$USER" | tr ' ' '\n' | grep -qx uucp ||
+        sudo usermod -aG uucp "$USER" || warn "could not add $USER to the uucp group"
+    if ! { arduino-cli core update-index --additional-urls "$url" &&
+           arduino-cli core install esp32:esp32 --additional-urls "$url"; }; then
+        warn "could not install the ESP32 tools for arduino-cli"
+    fi
+}
+
 # ── services ──────────────────────────────────────────────────────────────
 
 # auto-cpufreq sets the CPU governor and power profile itself: stop and mask

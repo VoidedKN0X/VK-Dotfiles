@@ -5,6 +5,12 @@ Changes to VK-Dotfiles, newest first.
 ## 2026-12-31
 
 ### Added
+- **Desktop, Asus Laptop, Steam Deck: tools for ESP32 boards** (`arduino-cli`
+  and `esptool` from Arch's official repositories, new `vk_esp32` in
+  `install-common.sh`). `Install.sh` also adds you to the `uucp` group, which
+  owns the serial ports (active after the next login), and downloads
+  Espressif's compiler and libraries to `~/.arduino15` (a big download).
+  Clean doesn't get them.
 - **Desktop: the SteelSeries Alias microphone's light breathes purple**
   (`.local/bin/alias-breathe`, `.config/systemd/user/alias-breathe.service`,
   new `vk_alias_mic` in `install-common.sh`). The microphone only has a fast

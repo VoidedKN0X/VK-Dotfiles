@@ -104,6 +104,9 @@ PACMAN_PKGS=(
     git
     # GitHub on the command line (gh): sign in with gh auth login
     github-cli
+    # ESP32 boards: build and flash sketches (arduino-cli), read the chip (esptool)
+    arduino-cli
+    esptool
     base-devel
     pacman-contrib
     zsh
@@ -234,6 +237,8 @@ vk_earlyoom "qs|quickshell"
 vk_install_aur
 vk_oh_my_zsh
 vk_cleanup
+# ESP32 boards: access to the serial port, and the compiler and libraries
+vk_esp32
 
 # === Services and login screen ===
 vk_enable_services
